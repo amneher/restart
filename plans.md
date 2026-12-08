@@ -3272,3 +3272,37 @@ Confirmed by pulling the Our Favorites page's `post_content` from the DB: the ol
 - [x] `make plugin-test-php && make plugin-test-js` green (325 PHP, 136 JS)
 - [ ] Consider a CI/lint check or Makefile reminder to bump `RESTART_REGISTRY_VERSION` whenever `plugin/public/blocks/index.js` changes — this is the second time a JS fix shipped without a version bump
 - [x] Verified live via browser: no overlap with or without an image, screenshot confirms
+
+---
+
+# Content: import coworkers' Favorites spreadsheet into favorites block markup
+
+Source: `Favorites Master List - Favorites List.csv` (uploaded 2026-12-07)
+Target: `content/favorites/favorites_items.txt` (format per `favorites_item_template.txt`)
+
+## Findings
+- Bedroom (14 item types x 3 tiers) is already in `favorites_items.txt`; matches the CSV `Added=Y` rows.
+- New rows with URLs: Bedroom Rug (2, no splurge), Bathroom (12, no brand), Living Room (30, mostly `a.co` short links).
+- Kitchen, Dining Room, Office and blank rows have no URLs.
+- CSV gives room, item type, brand, tier, url. title/price/images/description must come from the product page.
+- Data issues: TV Save and TV Splurge share a URL; TV Spend and Media Stand Save share a URL;
+  Sofa Spend and Sleeper Sofa Spend share an IKEA applink; trailing spaces in brands/item names.
+
+## Approach
+1. `scripts/favorites/csv_to_blocks.py`: CSV -> room/row/item block markup (tier lowercased, same JSON escaping as
+   `Restart_Registry_Favorites_Migration_Command::escape_block_attributes`). Skips rows with no URL.
+2. Enrichment: run each URL through `Restart_Registry_Product_Scraper` in the wordpress container (`wp eval-file`),
+   cache results to JSON so reruns do not re-fetch.
+3. Write output to a new file for review; merge into `favorites_items.txt` after review.
+
+## Decisions (2026-12-07)
+- Scope: new rows with URLs only (Bedroom Rug, Bathroom, Living Room). Bedroom stays as-is.
+- Enrich via the plugin scraper; blank fields where a retailer blocks it.
+- Duplicate URLs: include and flag in the report.
+
+## Todo
+- [x] `csv_to_blocks.py`: parse CSV, filter (by ASIN/host+path vs existing), group room/row, emit block markup (1c39bac)
+- [x] `choose_title()` rule (Andrew; elif/KeyError fixes + ` | ` / Amazon.com / & Reviews stripping)
+- [x] Scrape step via `wp eval-file` (`scripts/favorites/scrape_urls.php`): 41/41 fetched; Amazon price=0, 2 Wayfair blocked, IKEA retailer/price wrong; handled in `clean_scraped()` (1c39bac)
+- [x] Generate `content/favorites/favorites_items_new.txt` + `favorites_items_new_report.txt` (44 items, uncommitted)
+- [ ] Review (coworkers fix dupes/titles/prices), then merge into `favorites_items.txt`
