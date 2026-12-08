@@ -1,0 +1,15 @@
+44 items
+Duplicate URLs (likely copy-paste in the sheet):
+  Living Room/Sofa/spend = Living Room/Sleeper Sofa/spend  (https://applink.ikea.com/tY8M9r9M4w--40551231--us--en)
+  Living Room/TV/save = Living Room/TV/splurge  (https://a.co/d/0azfdiyE)
+  Living Room/TV/spend = Living Room/Media Stand/save  (https://a.co/d/04XpnOwF)
+Scrape found no title (fill in by hand):
+  Bathroom/Accessories/save  https://www.amazon.com/Amazon-Basics-Coordinate-Toothbrush-Dispenser/dp/B0DLGCZVSP/
+  Living Room/Throw Pillows/spend  https://www.wayfair.com/home/pdp/becky-cameron-w100858889.html
+  Living Room/Throw Pillows/splurge  https://www.wayfair.com/home/pdp/-igno1099.html
+No price (35 items, mostly Amazon): fill in by hand
+IKEA prices from the scraper are unreliable, check by hand:
+  Bedroom/Rug/save
+  Bedroom/Rug/spend
+  Living Room/Sofa/spend
+  Living Room/Sleeper Sofa/spend

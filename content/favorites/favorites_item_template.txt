@@ -1,0 +1,7 @@
+<!-- wp:restart-registry/favorites-filters /-->
+
+<!-- wp:restart-registry/favorites-room {"title":""} -->
+<!-- wp:restart-registry/favorites-row {"title":""} -->
+<!-- wp:restart-registry/favorites-item {"tier":["save", "spend", "splurge"],"title":"","price":"","images":["link1", "link2"],"retailer":"","description":"","url":""} /-->
+<!-- /wp:restart-registry/favorites-row -->
+<!-- /wp:restart-registry/favorites-room -->
