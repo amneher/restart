@@ -3304,5 +3304,5 @@ Target: `content/favorites/favorites_items.txt` (format per `favorites_item_temp
 - [x] `csv_to_blocks.py`: parse CSV, filter (by ASIN/host+path vs existing), group room/row, emit block markup (1c39bac)
 - [x] `choose_title()` rule (Andrew; elif/KeyError fixes + ` | ` / Amazon.com / & Reviews stripping)
 - [x] Scrape step via `wp eval-file` (`scripts/favorites/scrape_urls.php`): 41/41 fetched; Amazon price=0, 2 Wayfair blocked, IKEA retailer/price wrong; handled in `clean_scraped()` (1c39bac)
-- [x] Generate `content/favorites/favorites_items_new.txt` + `favorites_items_new_report.txt` (44 items, uncommitted)
+- [x] Generate `content/favorites/favorites_items_new.txt` + `favorites_items_new_report.txt` (44 items, 3b99d7f)
 - [ ] Review (coworkers fix dupes/titles/prices), then merge into `favorites_items.txt`
