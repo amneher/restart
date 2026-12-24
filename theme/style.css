@@ -831,6 +831,57 @@ a:hover { color: var(--wp--preset--color--primary); }
  * Don't mix them: a "Submit" button on a marketing page and a "Submit"
  * button on /login both use teal. A "Get started" CTA on any page uses gold.
  */
+
+/* ── Primary marketing CTA (front page "Create a Registry") ──
+ * Gold alone blends into warm photo backgrounds (the hero is a sunrise), so
+ * this adds a navy accent border + dark shadow to separate it from the photo,
+ * and is ~25% larger than the default button (13px -> 16px, 12/28 -> 15/35).
+ * Color, font and radius still come from the block's inline styles; nothing
+ * here conflicts with them, so no !important is needed.
+ */
+.rr-cta-primary .wp-block-button__link {
+    font-size: 16px;
+    padding: 15px 35px;
+    border: 2px solid #193540;
+    box-shadow: 0 6px 20px rgba(25, 53, 64, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.rr-cta-primary .wp-block-button__link::after {
+    content: "\2192";           /* fallback for browsers without alt text */
+    content: "\2192" / "";      /* decorative: hidden from screen readers */
+    display: inline-block;
+    margin-left: 0.6em;
+    transition: transform 0.15s ease;
+}
+
+.rr-cta-primary .wp-block-button__link:hover,
+.rr-cta-primary .wp-block-button__link:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(25, 53, 64, 0.55);
+}
+
+.rr-cta-primary .wp-block-button__link:hover::after,
+.rr-cta-primary .wp-block-button__link:focus-visible::after {
+    transform: translateX(3px);
+}
+
+.rr-cta-primary .wp-block-button__link:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.rr-cta-note {
+    margin-top: 0.75rem !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rr-cta-primary .wp-block-button__link,
+    .rr-cta-primary .wp-block-button__link::after {
+        transition: none;
+        transform: none !important;
+    }
+}
 .restart-btn {
     display: inline-block;
     background-color: var(--wp--preset--color--primary);

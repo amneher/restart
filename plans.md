@@ -1,3 +1,30 @@
+# Plan: Make homepage "Create a Registry" buttons stand out (2026-12-23)
+
+## Findings
+- Both homepage CTAs (hero + "Build your registry" banner) are gold `#ebd060` on
+  a gold sunrise photo, so they blend into the background. Measured: 13px label,
+  208x46px button.
+- Styles are inline per block, so the two buttons can drift apart.
+
+## Approach (agreed 2026-12-23)
+- New `.rr-cta-primary` class in `theme/style.css`, added to both buttons.
+- ~25% larger: label 13px -> 16px, padding 12/28 -> 15/35.
+- Accent border (2px navy `#193540`, matches the label; mint tried first but
+  was too faint on the sage banner) + soft dark
+  shadow for separation from the photo; lift on hover; trailing arrow.
+- Keep brand gold (matches the gold = marketing CTA convention).
+- Reassurance line under the hero button: "Free · takes about 2 minutes".
+- Out of scope: header nav link.
+
+## Todo
+- [x] Add `.rr-cta-primary` styles to theme/style.css (+ rebuild style.min.css)
+- [x] Apply class to both buttons in theme/templates/front-page.html
+- [x] Add reassurance line under hero button
+- [x] Verify in local browser (desktop + mobile screenshots) - 208x46 -> 279x61, 13px -> 16px; 98 theme JS tests + min CSS equivalence pass
+- [ ] Commit on fix/homepage_cleanup
+
+---
+
 # Plan: Multiple registries per user + "Create a Registry" entry points
 
 ## Findings (verified 2026-11-08)
