@@ -12,6 +12,7 @@
 - Accent border (2px navy `#193540`, matches the label; mint tried first but
   was too faint on the sage banner) + soft dark
   shadow for separation from the photo; lift on hover; trailing arrow.
+- Reassurance line in hero-paragraph mint `#9fd4b3` (white was too loud).
 - Keep brand gold (matches the gold = marketing CTA convention).
 - Reassurance line under the hero button: "Free · takes about 2 minutes".
 - Out of scope: header nav link.
@@ -21,7 +22,7 @@
 - [x] Apply class to both buttons in theme/templates/front-page.html
 - [x] Add reassurance line under hero button
 - [x] Verify in local browser (desktop + mobile screenshots) - 208x46 -> 279x61, 13px -> 16px; 98 theme JS tests + min CSS equivalence pass
-- [ ] Commit on fix/homepage_cleanup
+- [x] Commit on fix/homepage_cleanup (32550c0)
 
 ---
 
