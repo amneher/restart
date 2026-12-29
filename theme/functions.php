@@ -517,7 +517,6 @@ add_shortcode('restart_login_form', function () {
     ?>
     <form class="restart-form" method="post" action="<?php echo esc_url(site_url('wp-login.php')); ?>">
         <input type="hidden" name="redirect_to" value="<?php echo esc_attr($redirect_to); ?>" />
-        <input type="hidden" name="testcookie" value="1" />
 
         <?php if ($error) : ?>
         <div class="restart-form__error"><?php echo esc_html($error); ?></div>
