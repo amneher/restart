@@ -19,7 +19,7 @@ add_action('wp_enqueue_scripts', function () use ($fonts_url) {
         wp_get_theme()->get('Version')
     );
     wp_add_inline_style('therestart-style', 'html,body{overflow-x:hidden}'
-        . '@media(min-width:600px) and (max-width:1023px){'
+        . '@media(min-width:600px) and (max-width:1239.98px){'
         . '.wp-block-navigation__responsive-container-open:not(.always-shown){display:flex!important}'
         . '.wp-block-navigation__responsive-container:not(.is-menu-open){display:none!important}'
         . '}');
@@ -270,12 +270,37 @@ add_action('wp_ajax_restart_create_registry', function () {
     wp_send_json_success(['id' => $post_id, 'url' => get_permalink($post_id)]);
 });
 
+// The page a visitor wanted before being asked to sign up or log in. Off-site
+// values are dropped so these links can't be used as an open redirect.
+if (!function_exists('restart_requested_return_url')) {
+function restart_requested_return_url(): string {
+    if (empty($_GET['redirect_to'])) {
+        return '';
+    }
+    return (string) wp_validate_redirect((string) wp_unslash($_GET['redirect_to']), '');
+}
+}
+
+if (!function_exists('restart_register_url')) {
+function restart_register_url(string $return_to): string {
+    $url = wp_registration_url();
+    return $return_to ? add_query_arg('redirect_to', rawurlencode($return_to), $url) : $url;
+}
+}
+
 add_shortcode('restart_start_registry', function () {
     if (!is_user_logged_in()) {
+        $back = get_permalink();
         ob_start(); ?>
         <div class="restart-login-prompt">
-            <p>You need to be logged in to create a registry.</p>
-            <a href="<?php echo esc_url(wp_login_url(get_permalink())); ?>" class="restart-btn">Log In</a>
+            <?php if (get_option('users_can_register')) : ?>
+                <p>Your registry is saved to a free account. Create one and you'll come straight back here.</p>
+                <a href="<?php echo esc_url(restart_register_url($back)); ?>" class="restart-btn">Create a free account</a>
+                <p class="restart-login-prompt__alt">Already have an account? <a href="<?php echo esc_url(wp_login_url($back)); ?>">Log In</a></p>
+            <?php else : ?>
+                <p>You need to be logged in to create a registry.</p>
+                <a href="<?php echo esc_url(wp_login_url($back)); ?>" class="restart-btn">Log In</a>
+            <?php endif; ?>
         </div>
         <?php return ob_get_clean();
     }
@@ -537,7 +562,7 @@ add_shortcode('restart_login_form', function () {
         </div>
 
         <p class="restart-form__hint restart-form__footer-link">
-            Don't have an account? <a href="<?php echo esc_url(wp_registration_url()); ?>">Create one</a>.
+            Don't have an account? <a href="<?php echo esc_url(restart_register_url(restart_requested_return_url())); ?>">Create one</a>.
         </p>
     </form>
     <?php
@@ -555,11 +580,17 @@ add_shortcode('restart_register_form', function () {
         return '<p>Account registration is currently closed.</p>';
     }
 
+    $return_to = restart_requested_return_url();
+
     ob_start();
     ?>
     <div id="rr-register-error" class="restart-form__error" hidden></div>
 
     <form id="rr-register-form" class="restart-form" novalidate>
+        <?php if ($return_to) : ?>
+        <input type="hidden" name="redirect_to" value="<?php echo esc_attr($return_to); ?>" />
+        <?php endif; ?>
+
         <div class="restart-form__group">
             <label class="restart-form__label" for="rr-reg-username">Username <span aria-hidden="true">*</span></label>
             <input class="restart-form__input" type="text" id="rr-reg-username" name="username"
@@ -584,7 +615,7 @@ add_shortcode('restart_register_form', function () {
         </div>
 
         <p class="restart-form__hint restart-form__footer-link">
-            Already have an account? <a href="<?php echo esc_url(wp_login_url()); ?>">Log in</a>.
+            Already have an account? <a href="<?php echo esc_url(wp_login_url($return_to)); ?>">Log in</a>.
         </p>
     </form>
     <?php
@@ -1346,3 +1377,82 @@ add_filter('wpseo_schema_website', function ($piece) {
     $piece['alternateName'] = RESTART_ALTERNATE_NAMES;
     return $piece;
 });
+
+// ── Find a Registry ───────────────────────────────────────────────────────────
+// The public listing is the /registry/ archive. The older /find-a-registry/ page
+// has no content but is still linked from emails, the FAQ and archived notices.
+add_action('template_redirect', function (): void {
+    if (is_page('find-a-registry')) {
+        wp_safe_redirect(home_url('/registry/'), 301);
+        exit;
+    }
+});
+
+if (!function_exists('restart_registry_search_term')) {
+function restart_registry_search_term(): string {
+    return isset($_GET['rr_q']) && is_string($_GET['rr_q'])
+        ? sanitize_text_field(wp_unslash($_GET['rr_q']))
+        : '';
+}
+}
+
+// Not `s`: that would turn the listing into a site search, which skips registries.
+add_shortcode('restart_registry_search', function () {
+    ob_start(); ?>
+    <form class="rr-registry-search" role="search" method="get" action="<?php echo esc_url(home_url('/registry/')); ?>">
+        <label class="restart-form__label" for="rr-registry-q">Search by name or registry title</label>
+        <div class="rr-registry-search__row">
+            <input class="restart-form__input" type="search" id="rr-registry-q" name="rr_q" value="<?php echo esc_attr(restart_registry_search_term()); ?>">
+            <button type="submit" class="restart-btn">Search</button>
+        </div>
+        <p class="restart-form__hint">Only public registries are listed. For a private one, ask its owner for an invitation.</p>
+    </form>
+    <?php
+    return ob_get_clean();
+});
+
+add_filter('query_loop_block_query_vars', function (array $query, WP_Block $block, int $page): array {
+    if (($query['post_type'] ?? '') !== 'restart-registry') {
+        return $query;
+    }
+    $term = restart_registry_search_term();
+    if ($term === '') {
+        return $query;
+    }
+
+    $base = [
+        'post_type'      => 'restart-registry',
+        'post_status'    => 'publish',
+        'posts_per_page' => 200,
+        'fields'         => 'ids',
+        'no_found_rows'  => true,
+    ];
+    $ids = get_posts($base + ['s' => $term, 'search_columns' => ['post_title']]);
+
+    $owners = get_users([
+        'search'         => '*' . $term . '*',
+        'search_columns' => ['display_name'],
+        'fields'         => 'ID',
+    ]);
+    if ($owners) {
+        $ids = array_merge($ids, get_posts($base + ['author__in' => array_map('intval', $owners)]));
+    }
+
+    $ids = array_values(array_unique(array_map('intval', $ids)));
+    sort($ids);
+    // An empty post__in means "no restriction" to WP_Query; 0 matches nothing.
+    $query['post__in'] = $ids ?: [0];
+
+    return $query;
+}, 10, 3);
+
+// ── Our Favorites byline ──────────────────────────────────────────────────────
+// The page shares the favorites post template, but a date and author on a
+// standing page read as stray metadata.
+add_filter('render_block', function (string $html, array $block): string {
+    if (in_array($block['blockName'] ?? '', ['core/post-author', 'core/post-date'], true) && is_page('our-favorites')) {
+        return '';
+    }
+    return $html;
+}, 10, 2);
+

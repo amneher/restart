@@ -63,6 +63,39 @@ describe('register form', () => {
         expect(body.nonce).toBe('reg-nonce');
     });
 
+    // jsdom can't perform page navigations, so these use observable #fragments.
+    test('returns to the page the visitor came from after sign-up', async () => {
+        global.fetch.mockResolvedValue({ json: async () => ({ success: true, data: { redirect: '#home' } }) });
+        setupDom();
+        document.getElementById('rr-register-form').insertAdjacentHTML(
+            'beforeend', '<input type="hidden" name="redirect_to" value="#start-a-registry" />'
+        );
+
+        document.getElementById('rr-register-form').dispatchEvent(
+            new Event('submit', { bubbles: true, cancelable: true })
+        );
+        await flushPromises();
+        await flushPromises();
+
+        expect(window.location.hash).toBe('#start-a-registry');
+    });
+
+    test('keeps the return address when automatic sign-in fails', async () => {
+        global.fetch.mockResolvedValue({ json: async () => ({ success: true, data: { redirect: '#/login/' } }) });
+        setupDom();
+        document.getElementById('rr-register-form').insertAdjacentHTML(
+            'beforeend', '<input type="hidden" name="redirect_to" value="#start-a-registry" />'
+        );
+
+        document.getElementById('rr-register-form').dispatchEvent(
+            new Event('submit', { bubbles: true, cancelable: true })
+        );
+        await flushPromises();
+        await flushPromises();
+
+        expect(window.location.hash).toBe('#/login/?redirect_to=%23start-a-registry');
+    });
+
     test('shows error on failure response', async () => {
         global.fetch.mockResolvedValue({
             json: async () => ({ success: false, data: { message: 'Username taken' } }),
