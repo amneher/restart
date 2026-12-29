@@ -3311,9 +3311,10 @@ never visited wp-login.php was signed in, then shown the WordPress error screen.
 - [x] Branch `fix/login-test-cookie` off main
 - [x] Regression test in `LoginFormTest`, remove the hidden field
 - [x] Theme 1.2.21
-- [ ] PR merged, `theme/v1.2.21` released, zip installed on production
+- [x] PR #113 merged (764d5ec)
+- [ ] `theme/v1.2.21` released, zip installed on production
 
-Note: `feat/registry-start-and-find` also claims 1.2.21; rebump it when it rebases.
+`feat/registry-start-and-find` was rebased on this fix and moved to 1.2.22.
 
 ---
 
