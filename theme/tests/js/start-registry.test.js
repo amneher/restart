@@ -11,8 +11,8 @@ describe('start-registry.js', () => {
                 </select>
                 <input id="event-date" name="event_date" />
                 <textarea id="registry-story" name="story"></textarea>
-                <input type="checkbox" id="is-private" name="is_private" />
-                <div id="invitees-group" hidden>
+                <input type="checkbox" id="is-public" name="is_public" />
+                <div id="invitees-group">
                     <input id="invitees" name="invitees" />
                 </div>
                 <div id="restart-form-error" hidden></div>
@@ -54,32 +54,53 @@ describe('start-registry.js', () => {
         expect(errorBox.textContent).toMatch(/Registry Name is required/);
     });
 
-    test('hides invitees group by default', () => {
+    const submitAndReadBody = async () => {
+        global.fetch.mockResolvedValue({ ok: true, json: async () => ({ data: { url: '/r/' } }) });
+        document.getElementById('registry-title').value = 'Fresh start';
+        document.getElementById('restart-registry-form')
+            .dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        await flushPromises();
+        return JSON.parse(global.fetch.mock.calls[0][1].body);
+    };
+
+    const setPublic = (checked) => {
+        const toggle = document.getElementById('is-public');
+        toggle.checked = checked;
+        toggle.dispatchEvent(new Event('change'));
+    };
+
+    test('creates a private registry by default', async () => {
         loadScript();
-        expect(document.getElementById('invitees-group').hidden).toBe(true);
+        document.getElementById('invitees').value = 'sam';
+
+        const body = await submitAndReadBody();
+
+        expect(body.is_private).toBe(true);
+        expect(body.meta.invitees).toEqual(['sam']);
     });
 
-    test('shows invitees group when private is checked', () => {
+    test('creates a public registry only when opted in', async () => {
         loadScript();
+        document.getElementById('invitees').value = 'sam';
+        setPublic(true);
 
-        const toggle = document.getElementById('is-private');
-        toggle.checked = true;
-        toggle.dispatchEvent(new Event('change'));
+        const body = await submitAndReadBody();
 
-        expect(document.getElementById('invitees-group').hidden).toBe(false);
+        expect(body.is_private).toBe(false);
+        expect(body.meta.invitees).toEqual([]);
     });
 
-    test('clears invitees when private unchecked', () => {
+    test('hides and clears invitations when made public, and restores the field', () => {
         loadScript();
+        const group = document.getElementById('invitees-group');
+        document.getElementById('invitees').value = 'someone';
 
-        const toggle = document.getElementById('is-private');
-        const invitees = document.getElementById('invitees');
-        invitees.value = 'someone';
-        toggle.checked = false;
-        toggle.dispatchEvent(new Event('change'));
+        setPublic(true);
+        expect(group.hidden).toBe(true);
+        expect(document.getElementById('invitees').value).toBe('');
 
-        expect(invitees.value).toBe('');
-        expect(document.getElementById('invitees-group').hidden).toBe(true);
+        setPublic(false);
+        expect(group.hidden).toBe(false);
     });
 
     test('calls fetch with correct payload on valid submit', async () => {

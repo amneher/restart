@@ -3370,6 +3370,11 @@ with the audit rubric. This measures friction, not real visitor behavior.
 - Not tested: production, email flows, adding items.
 
 ## Open, needs a decision before merge
-- [ ] New registries default to PUBLIC (unchecked "Private registry?"), but the FAQ says new
-      registries are private. Name search makes public ones much easier to find.
-- [ ] Owner display name defaults to the username, so friends searching a real name find nothing.
+- [x] New registries are private unless the owner opts in (theme form and Lambda API)
+- [x] Optional display name at sign-up, so friends can search a real name
+- [x] Header search was squeezed out by the sixth menu item; spacing tightened
+
+## Follow-ups (not done)
+- [ ] A logged-out invitee opening a private registry gets "Page not found", not a sign-in prompt.
+- [ ] Registries already public stay public; review whether their owners meant it.
+- [ ] The Lambda change needs its own deploy.

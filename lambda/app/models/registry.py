@@ -202,7 +202,8 @@ class RegistryBase(BaseModel):
 
 
 class RegistryCreate(RegistryBase):
-    pass
+    # A new registry is never public unless the caller asks for it.
+    is_private: bool = Field(default=True)
 
 
 class RegistryUpdate(BaseModel):

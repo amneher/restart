@@ -224,6 +224,14 @@ add_action('wp_enqueue_scripts', function () {
     ]);
 });
 
+// Private unless the owner explicitly asked for a public registry: a missing or
+// malformed flag must never publish someone's divorce registry.
+if (!function_exists('restart_new_registry_status')) {
+function restart_new_registry_status(array $body): string {
+    return ($body['is_private'] ?? true) === false ? 'publish' : 'private';
+}
+}
+
 add_action('wp_ajax_restart_create_registry', function () {
     $nonce = $_SERVER['HTTP_X_WP_NONCE'] ?? '';
     if (!wp_verify_nonce($nonce, 'restart_create_registry')) {
@@ -241,14 +249,13 @@ add_action('wp_ajax_restart_create_registry', function () {
         wp_send_json_error(['message' => 'Registry title is required.'], 400);
     }
 
-    $is_private = !empty($body['is_private']);
     $story      = sanitize_textarea_field($body['story'] ?? '');
     $meta       = is_array($body['meta'] ?? null) ? $body['meta'] : [];
 
     $post_id = wp_insert_post([
         'post_type'    => 'restart-registry',
         'post_title'   => $title,
-        'post_status'  => $is_private ? 'private' : 'publish',
+        'post_status'  => restart_new_registry_status($body),
         'post_author'  => $user->ID,
         'post_content' => $story,
         'meta_input'   => [
@@ -333,7 +340,7 @@ add_shortcode('restart_start_registry', function () {
         <div class="restart-form__group">
             <label class="restart-form__label" for="registry-story">My Story</label>
             <textarea class="restart-form__textarea" id="registry-story" name="story" rows="5" maxlength="2000" placeholder="Share what's brought you to this moment, and what this fresh start means to you…"></textarea>
-            <p class="restart-form__hint">This will appear on your public registry page.</p>
+            <p class="restart-form__hint">Anyone who can view your registry will see this.</p>
         </div>
 
         <!-- Recipient: when the creator is making this for someone else. Hidden
@@ -360,15 +367,16 @@ add_shortcode('restart_start_registry', function () {
         </div>
 
         <div class="restart-form__group">
-            <span class="restart-form__label">Private Registry?</span>
+            <span class="restart-form__label">Let friends find this registry?</span>
             <label class="restart-toggle">
-                <input type="checkbox" id="is-private" name="is_private">
+                <input type="checkbox" id="is-public" name="is_public">
                 <span class="restart-toggle__track"></span>
-                <span class="restart-toggle__label">Only visible to people I invite</span>
+                <span class="restart-toggle__label">Make it public and searchable by my name</span>
             </label>
+            <p class="restart-form__hint">Off: only people you invite can see it. On: anyone can find and view it. You can change this later.</p>
         </div>
 
-        <div class="restart-form__group" id="invitees-group" hidden>
+        <div class="restart-form__group" id="invitees-group">
             <label class="restart-form__label" for="invitees">Invite by Username or Email</label>
             <input class="restart-form__input" type="text" id="invitees" name="invitees" placeholder="username or email">
             <p class="restart-form__hint">Enter reStart usernames or email addresses separated by commas.</p>
@@ -595,6 +603,13 @@ add_shortcode('restart_register_form', function () {
             <label class="restart-form__label" for="rr-reg-username">Username <span aria-hidden="true">*</span></label>
             <input class="restart-form__input" type="text" id="rr-reg-username" name="username"
                 required autocomplete="username" maxlength="60">
+        </div>
+
+        <div class="restart-form__group">
+            <label class="restart-form__label" for="rr-reg-display-name">Your name <span class="restart-form__hint" style="display:inline">(optional)</span></label>
+            <input class="restart-form__input" type="text" id="rr-reg-display-name" name="display_name"
+                autocomplete="name" maxlength="60">
+            <p class="restart-form__hint">Shown on your registry instead of your username. Friends can search for it if you make the registry public.</p>
         </div>
 
         <div class="restart-form__group">
@@ -1456,3 +1471,15 @@ add_filter('render_block', function (string $html, array $block): string {
     return $html;
 }, 10, 2);
 
+// ── Display name at sign-up ───────────────────────────────────────────────────
+// The restart_register handler (mu-plugin) verifies the nonce before it creates
+// the user, so this only has to pick up the extra field.
+add_action('user_register', function ($user_id): void {
+    if (!wp_doing_ajax() || ($_POST['action'] ?? '') !== 'restart_register') {
+        return;
+    }
+    $name = mb_substr(sanitize_text_field(wp_unslash($_POST['display_name'] ?? '')), 0, 60);
+    if ($name !== '') {
+        wp_update_user(['ID' => (int) $user_id, 'display_name' => $name]);
+    }
+});

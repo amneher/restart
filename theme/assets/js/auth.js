@@ -67,6 +67,7 @@
             action:   'restart_register',
             nonce:    restartAuth.registerNonce,
             username: form.querySelector('[name="username"]').value.trim(),
+            display_name: (form.querySelector('[name="display_name"]')?.value || '').trim(),
             email:    form.querySelector('[name="email"]').value.trim(),
             password: form.querySelector('[name="password"]').value,
         }).then(function(res) {

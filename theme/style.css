@@ -1486,3 +1486,16 @@ main a:hover,
 
 /* Wide columns have no side gutter of their own below the wide width. */
 .wp-block-columns.alignwide { padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
+
+/* Six header items must leave room for search inside the 1200px bar. Without
+   this the search control is squeezed to zero width and disappears. */
+.site-header .rr-header-search { flex-shrink: 0; }
+
+@media (min-width: 1240px) {
+    .site-header__bar .wp-block-navigation__container { column-gap: 0; }
+    .site-header__bar .wp-block-navigation__container a {
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        letter-spacing: 0.06em;
+    }
+}

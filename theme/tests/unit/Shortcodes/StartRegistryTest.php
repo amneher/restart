@@ -32,6 +32,6 @@ final class StartRegistryTest extends ThemeTestCase
         $this->assertStringContainsString('restart-registry-form', $output);
         $this->assertStringContainsString('registry-title', $output);
         $this->assertStringContainsString('event-type', $output);
-        $this->assertStringContainsString('is-private', $output);
+        $this->assertStringContainsString('is-public', $output);
     }
 }
