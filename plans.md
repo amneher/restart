@@ -3375,6 +3375,7 @@ with the audit rubric. This measures friction, not real visitor behavior.
 - [x] Header search was squeezed out by the sixth menu item; spacing tightened
 
 ## Follow-ups (not done)
-- [ ] A logged-out invitee opening a private registry gets "Page not found", not a sign-in prompt.
+- [x] Logged-out invitees to a private registry are asked to sign in, then returned to it.
+- [x] First-time sign-in through /login/ showed "Cookies are blocked" (also on main); fixed.
 - [ ] Registries already public stay public; review whether their owners meant it.
 - [ ] The Lambda change needs its own deploy.

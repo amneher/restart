@@ -1483,3 +1483,44 @@ add_action('user_register', function ($user_id): void {
         wp_update_user(['ID' => (int) $user_id, 'display_name' => $name]);
     }
 });
+
+// ── Private registry links ────────────────────────────────────────────────────
+// WordPress answers a logged-out request for a private post with a 404, which
+// strands invitees. Ask them to sign in and bring them back. This reveals that a
+// registry exists at the link, but nothing about it or its owner.
+// Priority 1: ahead of WordPress's own 404 permalink guessing.
+add_action('template_redirect', function (): void {
+    if (is_user_logged_in() || !is_404()) {
+        return;
+    }
+    // Readable links carry the slug. WordPress hands out ?p=123 links for private
+    // posts when whoever builds the link can't read them.
+    $slug = (string) get_query_var('restart-registry');
+    if ($slug !== '') {
+        $post = get_page_by_path($slug, OBJECT, 'restart-registry');
+    } else {
+        $post = get_query_var('p') ? get_post((int) get_query_var('p')) : null;
+        if ($post && $post->post_type !== 'restart-registry') {
+            return;
+        }
+    }
+    if (!$post || $post->post_status !== 'private') {
+        return;
+    }
+    nocache_headers();
+    wp_safe_redirect(wp_login_url(get_permalink($post->ID)));
+    exit;
+}, 1);
+
+// The mu-plugin sends a failed login to /login/ without the destination. Runs
+// first and keeps it; with no particular destination, the default applies.
+add_action('wp_login_failed', function (): void {
+    $target = isset($_POST['redirect_to']) && is_string($_POST['redirect_to'])
+        ? (string) wp_validate_redirect(wp_unslash($_POST['redirect_to']), '')
+        : '';
+    if ($target === '' || $target === home_url('/')) {
+        return;
+    }
+    wp_safe_redirect(add_query_arg(['login' => 'failed', 'redirect_to' => rawurlencode($target)], home_url('/login/')));
+    exit;
+}, 5);
