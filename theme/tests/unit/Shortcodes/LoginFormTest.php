@@ -52,4 +52,16 @@ final class LoginFormTest extends ThemeTestCase
         $this->assertStringContainsString('user_pass', $output);
         $this->assertStringNotContainsString('Incorrect username or password', $output);
     }
+
+    public function test_does_not_post_the_wp_login_test_cookie_flag(): void
+    {
+        // Only wp-login.php sets the matching cookie, so posting the flag from
+        // our own page rejects a first-time visitor as "cookies are blocked".
+        Functions\when('is_user_logged_in')->justReturn(false);
+        Functions\when('home_url')->justReturn('#');
+        Functions\when('site_url')->justReturn('#');
+        Functions\when('wp_registration_url')->justReturn('#');
+
+        $this->assertStringNotContainsString('testcookie', $this->invokeShortcode('restart_login_form'));
+    }
 }

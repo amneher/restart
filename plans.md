@@ -3300,3 +3300,17 @@ Confirmed by pulling the Our Favorites page's `post_content` from the DB: the ol
 - [x] `make plugin-test-php && make plugin-test-js` green (325 PHP, 136 JS)
 - [ ] Consider a CI/lint check or Makefile reminder to bump `RESTART_REGISTRY_VERSION` whenever `plugin/public/blocks/index.js` changes — this is the second time a JS fix shipped without a version bump
 - [x] Verified live via browser: no overlap with or without an image, screenshot confirms
+
+---
+
+# Bug fix: first-time sign-in through /login/ shows "Cookies are blocked" (2026-12-28)
+
+`/login/` posted `testcookie=1`, but only wp-login.php sets the matching cookie. A browser that had
+never visited wp-login.php was signed in, then shown the WordPress error screen.
+
+- [x] Branch `fix/login-test-cookie` off main
+- [x] Regression test in `LoginFormTest`, remove the hidden field
+- [x] Theme 1.2.21
+- [ ] PR merged, `theme/v1.2.21` released, zip installed on production
+
+Note: `feat/registry-start-and-find` also claims 1.2.21; rebump it when it rebases.
