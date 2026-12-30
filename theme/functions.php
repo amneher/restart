@@ -20,6 +20,7 @@ add_action('wp_enqueue_scripts', function () use ($fonts_url) {
     );
     wp_add_inline_style('therestart-style', 'html,body{overflow-x:hidden}'
         . '@media(min-width:600px) and (max-width:1239.98px){'
+        . '@media(min-width:600px) and (max-width:1239.98px){'
         . '.wp-block-navigation__responsive-container-open:not(.always-shown){display:flex!important}'
         . '.wp-block-navigation__responsive-container:not(.is-menu-open){display:none!important}'
         . '}');
@@ -232,6 +233,14 @@ function restart_new_registry_status(array $body): string {
 }
 }
 
+// Private unless the owner explicitly asked for a public registry: a missing or
+// malformed flag must never publish someone's divorce registry.
+if (!function_exists('restart_new_registry_status')) {
+function restart_new_registry_status(array $body): string {
+    return ($body['is_private'] ?? true) === false ? 'publish' : 'private';
+}
+}
+
 add_action('wp_ajax_restart_create_registry', function () {
     $nonce = $_SERVER['HTTP_X_WP_NONCE'] ?? '';
     if (!wp_verify_nonce($nonce, 'restart_create_registry')) {
@@ -255,6 +264,7 @@ add_action('wp_ajax_restart_create_registry', function () {
     $post_id = wp_insert_post([
         'post_type'    => 'restart-registry',
         'post_title'   => $title,
+        'post_status'  => restart_new_registry_status($body),
         'post_status'  => restart_new_registry_status($body),
         'post_author'  => $user->ID,
         'post_content' => $story,
@@ -295,11 +305,38 @@ function restart_register_url(string $return_to): string {
 }
 }
 
+// The page a visitor wanted before being asked to sign up or log in. Off-site
+// values are dropped so these links can't be used as an open redirect.
+if (!function_exists('restart_requested_return_url')) {
+function restart_requested_return_url(): string {
+    if (empty($_GET['redirect_to'])) {
+        return '';
+    }
+    return (string) wp_validate_redirect((string) wp_unslash($_GET['redirect_to']), '');
+}
+}
+
+if (!function_exists('restart_register_url')) {
+function restart_register_url(string $return_to): string {
+    $url = wp_registration_url();
+    return $return_to ? add_query_arg('redirect_to', rawurlencode($return_to), $url) : $url;
+}
+}
+
 add_shortcode('restart_start_registry', function () {
     if (!is_user_logged_in()) {
         $back = get_permalink();
+        $back = get_permalink();
         ob_start(); ?>
         <div class="restart-login-prompt">
+            <?php if (get_option('users_can_register')) : ?>
+                <p>Your registry is saved to a free account. Create one and you'll come straight back here.</p>
+                <a href="<?php echo esc_url(restart_register_url($back)); ?>" class="restart-btn">Create a free account</a>
+                <p class="restart-login-prompt__alt">Already have an account? <a href="<?php echo esc_url(wp_login_url($back)); ?>">Log In</a></p>
+            <?php else : ?>
+                <p>You need to be logged in to create a registry.</p>
+                <a href="<?php echo esc_url(wp_login_url($back)); ?>" class="restart-btn">Log In</a>
+            <?php endif; ?>
             <?php if (get_option('users_can_register')) : ?>
                 <p>Your registry is saved to a free account. Create one and you'll come straight back here.</p>
                 <a href="<?php echo esc_url(restart_register_url($back)); ?>" class="restart-btn">Create a free account</a>
@@ -341,6 +378,7 @@ add_shortcode('restart_start_registry', function () {
             <label class="restart-form__label" for="registry-story">My Story</label>
             <textarea class="restart-form__textarea" id="registry-story" name="story" rows="5" maxlength="2000" placeholder="Share what's brought you to this moment, and what this fresh start means to you…"></textarea>
             <p class="restart-form__hint">Anyone who can view your registry will see this.</p>
+            <p class="restart-form__hint">Anyone who can view your registry will see this.</p>
         </div>
 
         <!-- Recipient: when the creator is making this for someone else. Hidden
@@ -368,14 +406,19 @@ add_shortcode('restart_start_registry', function () {
 
         <div class="restart-form__group">
             <span class="restart-form__label">Let friends find this registry?</span>
+            <span class="restart-form__label">Let friends find this registry?</span>
             <label class="restart-toggle">
+                <input type="checkbox" id="is-public" name="is_public">
                 <input type="checkbox" id="is-public" name="is_public">
                 <span class="restart-toggle__track"></span>
                 <span class="restart-toggle__label">Make it public and searchable by my name</span>
+                <span class="restart-toggle__label">Make it public and searchable by my name</span>
             </label>
+            <p class="restart-form__hint">Off: only people you invite can see it. On: anyone can find and view it. You can change this later.</p>
             <p class="restart-form__hint">Off: only people you invite can see it. On: anyone can find and view it. You can change this later.</p>
         </div>
 
+        <div class="restart-form__group" id="invitees-group">
         <div class="restart-form__group" id="invitees-group">
             <label class="restart-form__label" for="invitees">Invite by Username or Email</label>
             <input class="restart-form__input" type="text" id="invitees" name="invitees" placeholder="username or email">
@@ -571,6 +614,7 @@ add_shortcode('restart_login_form', function () {
 
         <p class="restart-form__hint restart-form__footer-link">
             Don't have an account? <a href="<?php echo esc_url(restart_register_url(restart_requested_return_url())); ?>">Create one</a>.
+            Don't have an account? <a href="<?php echo esc_url(restart_register_url(restart_requested_return_url())); ?>">Create one</a>.
         </p>
     </form>
     <?php
@@ -590,6 +634,8 @@ add_shortcode('restart_register_form', function () {
 
     $return_to = restart_requested_return_url();
 
+    $return_to = restart_requested_return_url();
+
     ob_start();
     ?>
     <div id="rr-register-error" class="restart-form__error" hidden></div>
@@ -599,10 +645,21 @@ add_shortcode('restart_register_form', function () {
         <input type="hidden" name="redirect_to" value="<?php echo esc_attr($return_to); ?>" />
         <?php endif; ?>
 
+        <?php if ($return_to) : ?>
+        <input type="hidden" name="redirect_to" value="<?php echo esc_attr($return_to); ?>" />
+        <?php endif; ?>
+
         <div class="restart-form__group">
             <label class="restart-form__label" for="rr-reg-username">Username <span aria-hidden="true">*</span></label>
             <input class="restart-form__input" type="text" id="rr-reg-username" name="username"
                 required autocomplete="username" maxlength="60">
+        </div>
+
+        <div class="restart-form__group">
+            <label class="restart-form__label" for="rr-reg-display-name">Your name <span class="restart-form__hint" style="display:inline">(optional)</span></label>
+            <input class="restart-form__input" type="text" id="rr-reg-display-name" name="display_name"
+                autocomplete="name" maxlength="60">
+            <p class="restart-form__hint">Shown on your registry instead of your username. Friends can search for it if you make the registry public.</p>
         </div>
 
         <div class="restart-form__group">
@@ -630,6 +687,7 @@ add_shortcode('restart_register_form', function () {
         </div>
 
         <p class="restart-form__hint restart-form__footer-link">
+            Already have an account? <a href="<?php echo esc_url(wp_login_url($return_to)); ?>">Log in</a>.
             Already have an account? <a href="<?php echo esc_url(wp_login_url($return_to)); ?>">Log in</a>.
         </p>
     </form>
