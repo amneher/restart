@@ -1,3 +1,54 @@
+# Plan: Keep public registries out of search engines (2026-12-29)
+
+Status: approved 2026-12-29 (approach A), branch `feat/noindex-public-registries`.
+
+## Intent
+Public registries are findable only through our site and shared links
+(decided 2026-12-29). Someone searching a person's name on Google should not
+land on their registry.
+
+## Findings
+- Registries are the public `restart-registry` post type: single pages at
+  `/registry/<slug>/`, listing at `/registry/` (shows titles and authors).
+- No `noindex` rule for them in theme or plugin code. Production Yoast admin
+  settings not checked.
+- Site search already leaves registries out (`restart_search_scope()`).
+
+## Approaches
+- **A (recommended): code, next to the Yoast filters in `theme/functions.php`.**
+  Versioned and tested; needs a theme release.
+- **B: Yoast admin toggle** ("show in search results" off for Registries and
+  their archive). Live in minutes, but untracked and easy to flip back.
+- Rejected: `Disallow: /registry/` in robots.txt. Crawlers would never see the
+  `noindex`, and a linked URL could still be listed.
+
+## Design (A)
+- `noindex` on single registry pages and the `/registry/` listing, including
+  its paginated and `?rr_q=` search URLs.
+- Remove both from the XML sitemap.
+- No change to on-site browse, search or shared links. `robots.txt` still lets
+  search crawlers fetch these pages.
+- Cost: the "Find a Registry" page itself will not appear in Google.
+
+## Done when
+- Single and listing pages send `noindex`; home, FAQ and articles do not.
+- The sitemap has no `/registry/` URLs.
+
+## After release
+- Purge the Cloudflare cache; check Google Search Console for already-indexed
+  registry URLs and request removal.
+- Confirm the robots tags on the live site (Yoast Premium 29.1 there, free 28.7
+  locally).
+
+## Todo
+- [x] Failing tests in `theme/tests/unit/Filters/RegistryIndexingTest.php` (ebdbb99)
+- [x] `noindex` + sitemap filters in `theme/functions.php` (ebdbb99)
+- [x] Verify against local WordPress with Yoast - single, listing and `?rr_q=`
+  send `noindex`; home and FAQ do not; no registry sitemap
+- [x] Commit (ebdbb99)
+
+---
+
 # Plan: Make homepage "Create a Registry" buttons stand out (2026-12-23)
 
 ## Findings
