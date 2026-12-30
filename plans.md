@@ -3311,6 +3311,72 @@ never visited wp-login.php was signed in, then shown the WordPress error screen.
 - [x] Branch `fix/login-test-cookie` off main
 - [x] Regression test in `LoginFormTest`, remove the hidden field
 - [x] Theme 1.2.21
-- [ ] PR merged, `theme/v1.2.21` released, zip installed on production
+- [x] PR #113 merged (764d5ec)
+- [ ] `theme/v1.2.21` released, zip installed on production
 
-Note: `feat/registry-start-and-find` also claims 1.2.21; rebump it when it rebases.
+`feat/registry-start-and-find` was rebased on this fix and moved to 1.2.22.
+
+---
+
+# Plan: registry start and find journeys (2026-12-28) - AGREED
+
+Branch: `feat/registry-start-and-find`. Source: local design audit (design C+, gift-giver journey D).
+
+## Problems
+1. Logged-out `/start-a-registry/` offers only "Log In" (`theme/functions.php` `restart_start_registry`).
+   Registering also drops the visitor on the homepage (`plugin/mu-plugins/restart-auth.php`), losing intent.
+2. No menu or footer link to find a registry. `/registry/` lists public registries with no search.
+3. `/find-a-registry/` is an empty page, linked from the FAQ and the archived-registry notice.
+4. Homepage ends in five paragraphs of centered text and shows no example registry.
+
+## Proposed changes
+1. Start prompt: primary "Create a free account" plus "Log in". Both return to `/start-a-registry/`.
+   Register form and AJAX handler accept a `redirect_to`, checked with `wp_validate_redirect`.
+2. Add "Find a Registry" to header and footer. Add name search on `/registry/` (public registries only).
+3. Redirect `/find-a-registry/` to `/registry/`.
+4. Replace the welcome block with a short intro plus a labelled example registry.
+
+## Decisions
+- Sign-up path: **Option A (chosen)**. Option B is kept here in case we want to try it.
+  - A, sign up first: the start prompt offers Create account and Log in, both returning to the
+    registry form. Small change, no new storage. Risk: visitors leave at the account step.
+  - B, draft then sign up: a logged-out visitor fills in the registry form, we hold the draft
+    (e.g. localStorage, or a server transient keyed by a cookie), and create the registry after
+    registration or login. Less up-front friction, more work: draft storage, expiry, hand-off,
+    spam handling. Try if many visitors reach /start-a-registry/ and do not register.
+- Search matches registry title and owner display name, public registries only.
+- Homepage keeps all the welcome text, left-aligned, with a labelled example registry above it.
+- Also: teal contrast, missing "Read more" buttons, mobile header and card margins,
+  Our Favorites byline.
+
+## Todo
+- [x] Start prompt, and return to the form after register or login (d6bb300)
+- [x] Find a Registry: header and footer links, name search, redirect /find-a-registry/ (d6bb300)
+- [x] Homepage: example registry, left-aligned text, typo, "Read more" buttons (d6bb300)
+- [x] Teal contrast (d6bb300)
+- [x] Mobile header name and card margins (d6bb300)
+- [x] Our Favorites byline (d6bb300)
+- [x] Tests green, then before/after evaluation (d6bb300)
+
+## Evaluation
+Same two journeys before and after, at 1440px and 375px: (a) new visitor to created registry,
+(b) friend to someone's registry. Record clicks, dead ends and where they land, then re-score
+with the audit rubric. This measures friction, not real visitor behavior.
+
+## Results (local stack, 2026-12-28)
+- New visitor to created registry: 6 clicks with a dead end (traced from code) -> 4 clicks (walked).
+- Friend to a public registry from the homepage: no path -> 2 clicks (walked).
+- Tests: theme 77 PHP / 100 JS, plugin 338 PHP / 142 JS, all passing.
+- Menu now collapses below 1240px (six items did not fit at 1024-1200px).
+- Not tested: production, email flows, adding items.
+
+## Open, needs a decision before merge
+- [x] New registries are private unless the owner opts in (theme form and Lambda API)
+- [x] Optional display name at sign-up, so friends can search a real name
+- [x] Header search was squeezed out by the sixth menu item; spacing tightened
+
+## Follow-ups (not done)
+- [x] Logged-out invitees to a private registry are asked to sign in, then returned to it.
+- [x] First-time sign-in through /login/ showed "Cookies are blocked" (also on main); fixed.
+- [ ] Registries already public stay public; review whether their owners meant it.
+- [ ] The Lambda change needs its own deploy.

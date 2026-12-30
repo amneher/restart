@@ -6,6 +6,10 @@ define('THEME_DIR', dirname(__DIR__));
 
 require_once THEME_DIR . '/vendor/autoload.php';
 
+if (!defined('OBJECT')) {
+    define('OBJECT', 'OBJECT');
+}
+
 if (!class_exists('WP_User')) {
     class WP_User
     {

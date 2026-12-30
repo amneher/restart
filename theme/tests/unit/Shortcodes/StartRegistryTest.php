@@ -14,6 +14,7 @@ final class StartRegistryTest extends ThemeTestCase
         Functions\when('is_user_logged_in')->justReturn(false);
         Functions\when('wp_login_url')->justReturn('#login');
         Functions\when('get_permalink')->justReturn('#');
+        Functions\when('get_option')->justReturn(false);
 
         $output = $this->invokeShortcode('restart_start_registry');
 
@@ -31,6 +32,6 @@ final class StartRegistryTest extends ThemeTestCase
         $this->assertStringContainsString('restart-registry-form', $output);
         $this->assertStringContainsString('registry-title', $output);
         $this->assertStringContainsString('event-type', $output);
-        $this->assertStringContainsString('is-private', $output);
+        $this->assertStringContainsString('is-public', $output);
     }
 }

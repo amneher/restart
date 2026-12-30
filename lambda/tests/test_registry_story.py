@@ -465,3 +465,9 @@ class TestListStory:
         data = resp.json()
         assert data[0]["story"] == "A story"
         assert data[1]["story"] is None
+
+
+class TestRegistryPrivateByDefault:
+    def test_new_registry_is_private_unless_asked_otherwise(self):
+        assert RegistryCreate(title="T", username="u").is_private is True
+        assert RegistryCreate(title="T", username="u", is_private=False).is_private is False

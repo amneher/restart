@@ -4,7 +4,7 @@ Theme URI: https://the-restart.com
 Author: Andrew Neher
 Author URI: https://the-restart.com
 Description: Gift registry theme for people restarting after a divorce.
-Version: 1.2.21
+Version: 1.2.22
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: therestart
@@ -137,7 +137,7 @@ body {
     position: relative;
     /* The bar is baseline-aligned (logo vs nav). Giving the button a text
        baseline (inline-flex + line-height below) lines the icon up with the
-       hamburger toggle below 1024px with no offsets. */
+       hamburger toggle below 1240px with no offsets. */
     align-self: baseline;
     margin: 0 0 0 0.5rem;
     /* Nav links are positioned; without this they paint (and take clicks)
@@ -145,9 +145,9 @@ body {
     z-index: 2;
 }
 
-/* ≥1024px the text links show instead of the hamburger; they carry extra
+/* ≥1240px the text links show instead of the hamburger; they carry extra
    vertical padding, so the icon sits 7px high. Measured, not derived. */
-@media (min-width: 1024px) {
+@media (min-width: 1240px) {
     .site-header .rr-header-search {
         top: 7px;
     }
@@ -1411,4 +1411,91 @@ body.rr-modal-open { overflow: hidden; }
 .site-header .rr-submenu li a:focus {
     color: #47b4b0;
     outline: none;
+}
+
+/* ── Readable teal ──────────────────────────────────────────────────────────
+ * #47b4b0 is 2.5:1 on white. It stays for dark backgrounds (header, footer,
+ * hero eyebrows); anything on a light surface uses the deeper ink (5.4:1). */
+:root { --rr-teal-ink: #27716e; }
+
+.wp-block-button__link,
+.wp-element-button,
+.restart-btn { background-color: var(--rr-teal-ink); }
+
+main a:hover,
+.restart-form__footer-link a,
+.restart-my-registries__empty a,
+.restart-registry-list__title:hover,
+.wp-block-details summary::after,
+.wp-block-details summary:hover { color: var(--rr-teal-ink); }
+
+.restart-form__hint { color: #4d6a72; }
+
+/* ── Find a Registry ── */
+.rr-registry-search { max-width: 560px; margin: 0 auto 2.5rem; }
+.rr-registry-search__row { display: flex; gap: 0.5rem; }
+.rr-registry-search__row .restart-form__input { flex: 1; min-width: 0; }
+
+/* ── Homepage ── */
+.rr-card-more {
+    display: inline-block;
+    min-height: 44px;
+    padding-top: 0.75rem;
+    font-family: var(--wp--preset--font-family--montserrat);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--rr-teal-ink);
+}
+.rr-example { max-width: 960px; margin: 0 auto 3rem; padding: 0 clamp(16px, 4vw, 40px); text-align: center; }
+.rr-example__eyebrow {
+    margin: 0;
+    font-family: var(--wp--preset--font-family--montserrat);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rr-teal-ink);
+}
+.rr-example__title { margin: 0.25rem 0; font-family: var(--wp--preset--font-family--libre-caslon-display); font-weight: 400; }
+.rr-example__story { margin: 0 0 1.5rem; }
+.rr-example__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+.rr-example__item { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.25rem; border: 1px solid #c8e8d4; border-radius: 8px; }
+.rr-example__name { font-family: var(--wp--preset--font-family--montserrat); font-weight: 700; color: #193540; }
+.rr-example__price, .rr-example__status { font-size: 13px; color: #4d6a72; }
+.rr-example__bar { display: block; height: 6px; margin-top: auto; border-radius: 3px; background: #e8f4ee; overflow: hidden; }
+.rr-example__bar span { display: block; height: 100%; background: var(--rr-teal-ink); }
+.rr-example__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2rem; margin-top: 1.5rem; }
+.rr-example__links a { display: inline-block; min-height: 44px; font-weight: 700; }
+.rr-welcome { padding: 0 clamp(16px, 4vw, 40px); }
+
+/* ── Small screens: keep the name in the header ── */
+@media (max-width: 600px) {
+    .site-logo-lockup { display: block; height: 34px; }
+    .site-logo-mark { display: none; }
+}
+
+/* Wide columns have no side gutter of their own below the wide width. */
+.wp-block-columns.alignwide { padding-left: 16px; padding-right: 16px; box-sizing: border-box; }
+
+/* Six header items must leave room for search inside the 1200px bar. Without
+   this the search control is squeezed to zero width and disappears. */
+.site-header .rr-header-search { flex-shrink: 0; }
+
+@media (min-width: 1240px) {
+    .site-header__bar .wp-block-navigation__container { column-gap: 0; }
+    .site-header__bar .wp-block-navigation__container a {
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        letter-spacing: 0.06em;
+    }
 }

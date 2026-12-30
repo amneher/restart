@@ -59,15 +59,27 @@
         btn.disabled = true;
         btn.textContent = 'Creating account…';
 
+        // Set by the server (already validated) when sign-up interrupted something.
+        var returnField = form.querySelector('[name="redirect_to"]');
+        var returnTo    = returnField ? returnField.value : '';
+
         post(restartAuth.ajaxUrl, {
             action:   'restart_register',
             nonce:    restartAuth.registerNonce,
             username: form.querySelector('[name="username"]').value.trim(),
+            display_name: (form.querySelector('[name="display_name"]')?.value || '').trim(),
             email:    form.querySelector('[name="email"]').value.trim(),
             password: form.querySelector('[name="password"]').value,
         }).then(function(res) {
             if (res.success) {
-                window.location.href = res.data.redirect;
+                var target = res.data.redirect;
+                if (returnTo) {
+                    // A /login/ response means automatic sign-in failed.
+                    target = /\/login\/$/.test(target)
+                        ? target + '?redirect_to=' + encodeURIComponent(returnTo)
+                        : returnTo;
+                }
+                window.location.href = target;
             } else {
                 error.textContent = res.data.message;
                 error.style.display = '';

@@ -33,6 +33,10 @@
     <!-- wp:group {"layout":{"type":"constrained","contentSize":"1200px"},"style":{"spacing":{"padding":{"right":"clamp(16px,4vw,40px)","left":"clamp(16px,4vw,40px)"}}}} -->
     <div class="wp-block-group" style="padding-right:clamp(16px,4vw,40px);padding-left:clamp(16px,4vw,40px)">
 
+        <!-- wp:shortcode -->
+[restart_registry_search]
+<!-- /wp:shortcode -->
+
         <!-- wp:query {"query":{"postType":"restart-registry","perPage":12,"order":"desc","orderBy":"date","status":["publish"]},"className":"rr-registry-loop"} -->
         <div class="wp-block-query rr-registry-loop">
 
@@ -41,6 +45,8 @@
                 <div class="wp-block-group rr-registry-card has-background" style="background-color:#9fd4b3;border-radius:6px;padding:1.75rem">
 
                     <!-- wp:post-title {"isLink":true,"level":3,"style":{"typography":{"fontFamily":"var(--wp--preset--font-family--montserrat)","fontWeight":"700","fontSize":"22px"},"color":{"text":"#193540"},"spacing":{"margin":{"top":"0","bottom":"0.5rem"}}}} /-->
+
+                    <!-- wp:post-author-name {"style":{"typography":{"fontFamily":"var(--wp--preset--font-family--montserrat)","fontSize":"13px"},"color":{"text":"#193540"}}} /-->
 
                     <!-- wp:post-excerpt {"moreText":"","excerptLength":20,"style":{"color":{"text":"#4d6a72"},"typography":{"fontFamily":"var(--wp--preset--font-family--libre-caslon-text)","fontSize":"14px","lineHeight":"1.5"},"spacing":{"margin":{"bottom":"1.5rem"}}}} /-->
 
@@ -52,7 +58,7 @@
 
             <!-- wp:query-no-results -->
                 <!-- wp:paragraph {"textAlign":"center","style":{"color":{"text":"#8a9ea0"},"spacing":{"padding":{"top":"3rem","bottom":"3rem"}}}} -->
-                <p class="has-text-align-center has-text-color" style="color:#8a9ea0;padding-top:3rem;padding-bottom:3rem">No registries found yet.</p>
+                <p class="has-text-align-center has-text-color" style="color:#8a9ea0;padding-top:3rem;padding-bottom:3rem">No public registries found. Check the spelling, or ask the owner for their link.</p>
                 <!-- /wp:paragraph -->
             <!-- /wp:query-no-results -->
 

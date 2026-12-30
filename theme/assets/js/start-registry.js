@@ -2,13 +2,14 @@
     const form = document.getElementById('restart-registry-form');
     if (!form) return;
 
-    const privateToggle = document.getElementById('is-private');
+    const publicToggle = document.getElementById('is-public');
     const inviteesGroup = document.getElementById('invitees-group');
     const errorBox = document.getElementById('restart-form-error');
 
-    privateToggle.addEventListener('change', function () {
-        inviteesGroup.hidden = !this.checked;
-        if (!this.checked) {
+    publicToggle.addEventListener('change', function () {
+        // A public registry needs no invitations.
+        inviteesGroup.hidden = this.checked;
+        if (this.checked) {
             document.getElementById('invitees').value = '';
         }
     });
@@ -41,7 +42,7 @@
             return;
         }
 
-        const isPrivate = privateToggle.checked;
+        const isPrivate = !publicToggle.checked;
         const inviteesRaw = document.getElementById('invitees').value;
         const invitees = isPrivate
             ? inviteesRaw.split(',').map(s => s.trim()).filter(Boolean)
