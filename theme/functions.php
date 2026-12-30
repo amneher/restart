@@ -1393,6 +1393,40 @@ add_filter('wpseo_schema_website', function ($piece) {
     return $piece;
 });
 
+// ── Registry search visibility ────────────────────────────────────────────────
+// Public registries are reachable through the site and shared links only, so
+// search engines are told not to list them. robots.txt must keep allowing these
+// URLs: a crawler has to fetch a page to see its noindex.
+if (!function_exists('restart_is_registry_request')) {
+function restart_is_registry_request(): bool {
+    return is_singular('restart-registry') || is_post_type_archive('restart-registry');
+}
+}
+
+add_filter('wpseo_robots_array', function ($robots) {
+    if (is_array($robots) && restart_is_registry_request()) {
+        $robots['index'] = 'noindex';
+    }
+    return $robots;
+});
+
+// Covers the same pages if Yoast is ever switched off.
+add_filter('wp_robots', function (array $robots): array {
+    if (restart_is_registry_request()) {
+        $robots['noindex'] = true;
+    }
+    return $robots;
+});
+
+add_filter('wpseo_sitemap_exclude_post_type', function ($excluded, $post_type) {
+    return $post_type === 'restart-registry' ? true : $excluded;
+}, 10, 2);
+
+add_filter('wp_sitemaps_post_types', function (array $post_types): array {
+    unset($post_types['restart-registry']);
+    return $post_types;
+});
+
 // ── Find a Registry ───────────────────────────────────────────────────────────
 // The public listing is the /registry/ archive. The older /find-a-registry/ page
 // has no content but is still linked from emails, the FAQ and archived notices.
