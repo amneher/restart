@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1643,8 +1643,8 @@ make<span class="w"> </span>theme-test-js
 <h3 id="brainmonkey-for-wp-functions">Brain\Monkey for WP functions<a class="headerlink" href="#brainmonkey-for-wp-functions" title="Permanent link">&para;</a></h3>
 <p><code>ThemeTestCase</code> runs Brain\Monkey's <code>setUp()</code> / <code>tearDown()</code> around each
 test. Inside a test you stub WP functions you intend to use:</p>
-<div class="highlight"><pre><span></span><code><span class="x">\Brain\Monkey\Functions\when(&#39;is_user_logged_in&#39;)-&gt;justReturn(true);</span>
-<span class="x">\Brain\Monkey\Functions\when(&#39;wp_get_current_user&#39;)-&gt;justReturn($user);</span>
+<div class="highlight"><pre><span></span><code><span class="x">\Brain\Monkey\Functions\when('is_user_logged_in')-&gt;justReturn(true);</span>
+<span class="x">\Brain\Monkey\Functions\when('wp_get_current_user')-&gt;justReturn($user);</span>
 </code></pre></div>
 <h3 id="include-instead-of-require_once"><code>include</code> instead of <code>require_once</code><a class="headerlink" href="#include-instead-of-require_once" title="Permanent link">&para;</a></h3>
 <p><code>functions.php</code> defines its shortcodes inside <code>add_shortcode()</code> callbacks. To
@@ -1652,10 +1652,10 @@ re-execute the file per test (so each test gets a clean callback registry),
 use <strong><code>include</code></strong> rather than <code>require_once</code>. PHPUnit caches included files,
 but <code>include</code> re-runs the top-level statements:</p>
 <div class="highlight"><pre><span></span><code><span class="x">public function test_login_shortcode_renders(): void {</span>
-<span class="x">    \Brain\Monkey\Functions\when(&#39;is_user_logged_in&#39;)-&gt;justReturn(false);</span>
-<span class="x">    include __DIR__ . &#39;/../../../functions.php&#39;;</span>
-<span class="x">    $output = do_shortcode(&#39;[restart_login_form]&#39;);</span>
-<span class="x">    $this-&gt;assertStringContainsString(&#39;&lt;form&#39;, $output);</span>
+<span class="x">    \Brain\Monkey\Functions\when('is_user_logged_in')-&gt;justReturn(false);</span>
+<span class="x">    include __DIR__ . '/../../../functions.php';</span>
+<span class="x">    $output = do_shortcode('[restart_login_form]');</span>
+<span class="x">    $this-&gt;assertStringContainsString('&lt;form', $output);</span>
 <span class="x">}</span>
 </code></pre></div>
 <p>This pattern is used across the shortcode tests.</p>
@@ -1667,9 +1667,9 @@ exactly like production:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">dfd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$</span><span class="p">.</span><span class="nx">Deferred</span><span class="p">();</span>
 <span class="nx">$</span><span class="p">.</span><span class="nx">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">jest</span><span class="p">.</span><span class="nx">fn</span><span class="p">().</span><span class="nx">mockReturnValue</span><span class="p">(</span><span class="nx">dfd</span><span class="p">);</span>
 <span class="c1">// trigger the form submit</span>
-<span class="nx">$</span><span class="p">(</span><span class="s1">&#39;#rr-register-form&#39;</span><span class="p">).</span><span class="nx">submit</span><span class="p">();</span>
+<span class="nx">$</span><span class="p">(</span><span class="s1">'#rr-register-form'</span><span class="p">).</span><span class="nx">submit</span><span class="p">();</span>
 <span class="c1">// resolve to drive the .done() branch</span>
-<span class="nx">dfd</span><span class="p">.</span><span class="nx">resolve</span><span class="p">({</span><span class="w"> </span><span class="nx">success</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">redirect</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;/my-account/&#39;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
+<span class="nx">dfd</span><span class="p">.</span><span class="nx">resolve</span><span class="p">({</span><span class="w"> </span><span class="nx">success</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">redirect</span><span class="o">:</span><span class="w"> </span><span class="s1">'/my-account/'</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
 <p>This catches subtle bugs that a generic <code>jest.fn().mockResolvedValue(...)</code>
 would mask — for example, that the code expected <code>.done()</code> semantics, not
@@ -1678,7 +1678,7 @@ Promise semantics.</p>
 <p>jsdom does not provide <code>setImmediate</code>. The tests use <code>setTimeout(fn, 0)</code> to
 schedule "after this tick" assertions:</p>
 <div class="highlight"><pre><span></span><code><span class="nx">setTimeout</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nb">window</span><span class="p">.</span><span class="nx">location</span><span class="p">.</span><span class="nx">href</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">&#39;/my-account/&#39;</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">expect</span><span class="p">(</span><span class="nb">window</span><span class="p">.</span><span class="nx">location</span><span class="p">.</span><span class="nx">href</span><span class="p">).</span><span class="nx">toBe</span><span class="p">(</span><span class="s1">'/my-account/'</span><span class="p">);</span>
 <span class="w">    </span><span class="nx">done</span><span class="p">();</span>
 <span class="p">},</span><span class="w"> </span><span class="mf">0</span><span class="p">);</span>
 </code></pre></div>
@@ -1688,7 +1688,7 @@ suite re-<code>require</code>s the module after clearing the require cache:</p>
 <div class="highlight"><pre><span></span><code><span class="nx">beforeEach</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">jest</span><span class="p">.</span><span class="nx">resetModules</span><span class="p">();</span>
 <span class="w">    </span><span class="nb">document</span><span class="p">.</span><span class="nx">body</span><span class="p">.</span><span class="nx">innerHTML</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">fixture</span><span class="p">;</span>
-<span class="w">    </span><span class="nx">require</span><span class="p">(</span><span class="s1">&#39;../../assets/js/auth.js&#39;</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">require</span><span class="p">(</span><span class="s1">'../../assets/js/auth.js'</span><span class="p">);</span>
 <span class="p">});</span>
 </code></pre></div>
 <p>This is the JS twin of the PHP <code>include</code> pattern.</p>
@@ -1780,10 +1780,10 @@ deploy workflow; theme releases are currently manual zip uploads built with
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

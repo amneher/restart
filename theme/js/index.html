@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1598,12 +1598,12 @@ configuration from a globally-scoped object that PHP injects via
 <h3 id="localization-pattern">Localization pattern<a class="headerlink" href="#localization-pattern" title="Permanent link">&para;</a></h3>
 <p>PHP enqueues each script and immediately calls <code>wp_localize_script</code> to inject
 the runtime config:</p>
-<div class="highlight"><pre><span></span><code><span class="x">wp_enqueue_script(&#39;restart-start-registry&#39;, &#39;.../start-registry.js&#39;, [], $version, true);</span>
-<span class="x">wp_localize_script(&#39;restart-start-registry&#39;, &#39;restartRegistry&#39;, [</span>
-<span class="x">    &#39;lambdaUrl&#39;    =&gt; defined(&#39;RESTART_LAMBDA_URL&#39;) ? constant(&#39;RESTART_LAMBDA_URL&#39;) : &#39;http://localhost:5000&#39;,</span>
-<span class="x">    &#39;username&#39;     =&gt; $user-&gt;user_login,</span>
-<span class="x">    &#39;apiKey&#39;       =&gt; $api_key,            // a freshly-issued WP application password</span>
-<span class="x">    &#39;myAccountUrl&#39; =&gt; home_url(&#39;/my-account/&#39;),</span>
+<div class="highlight"><pre><span></span><code><span class="x">wp_enqueue_script('restart-start-registry', '.../start-registry.js', [], $version, true);</span>
+<span class="x">wp_localize_script('restart-start-registry', 'restartRegistry', [</span>
+<span class="x">    'lambdaUrl'    =&gt; defined('RESTART_LAMBDA_URL') ? constant('RESTART_LAMBDA_URL') : 'http://localhost:5000',</span>
+<span class="x">    'username'     =&gt; $user-&gt;user_login,</span>
+<span class="x">    'apiKey'       =&gt; $api_key,            // a freshly-issued WP application password</span>
+<span class="x">    'myAccountUrl' =&gt; home_url('/my-account/'),</span>
 <span class="x">]);</span>
 </code></pre></div>
 <p>This is how the front-end gets the per-user application password it uses to
@@ -1714,10 +1714,10 @@ is used to mock <code>$.post</code> (rather than a generic Jest mock) so <code>.
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

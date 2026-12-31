@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1970,7 +1970,7 @@ to find the logged-in user's manage page.</p>
 <h2 id="registry-write">Registry write<a class="headerlink" href="#registry-write" title="Permanent link">&para;</a></h2>
 <h3 id="create_registryint-user_id-string-title-string-description-bool-is_public-false"><code>create_registry(int $user_id, string $title, string $description = '', bool $is_public = false)</code><a class="headerlink" href="#create_registryint-user_id-string-title-string-description-bool-is_public-false" title="Permanent link">&para;</a></h3>
 <p>Creates a <code>restart-registry</code> CPT post for the user. Returns:</p>
-<div class="highlight"><pre><span></span><code><span class="x">[&#39;id&#39; =&gt; int, &#39;share_key&#39; =&gt; int]   // share_key === id</span>
+<div class="highlight"><pre><span></span><code><span class="x">['id' =&gt; int, 'share_key' =&gt; int]   // share_key === id</span>
 </code></pre></div>
 <p>Returns <code>WP_Error('registry_exists', ...)</code> if the user already has one
 (enforced single-registry-per-user). Initializes the four post-meta keys to
@@ -2032,7 +2032,7 @@ skipped (the controller treats them as deleted).</p>
 <li>Append the new item ID to <code>restart_item_ids</code> post meta.</li>
 </ol>
 <p>Returns:</p>
-<div class="highlight"><pre><span></span><code><span class="x">[&#39;id&#39; =&gt; int, &#39;is_affiliate&#39; =&gt; bool, &#39;retailer&#39; =&gt; string, &#39;html_item&#39; =&gt; array]</span>
+<div class="highlight"><pre><span></span><code><span class="x">['id' =&gt; int, 'is_affiliate' =&gt; bool, 'retailer' =&gt; string, 'html_item' =&gt; array]</span>
 </code></pre></div>
 <p>Or a <code>WP_Error</code> if the Lambda call fails.</p>
 <h3 id="update_itemint-item_id-array-data"><code>update_item(int $item_id, array $data)</code><a class="headerlink" href="#update_itemint-item_id-array-data" title="Permanent link">&para;</a></h3>
@@ -2061,7 +2061,7 @@ and <code>restart_registry_email_name</code> options when set.</p>
 <code>WP_Error('already_invited', ...)</code> if it is already there. If <code>$invitee</code>
 parses as an email, sends an invite email via <code>wp_mail</code>.</p>
 <p>Returns:</p>
-<div class="highlight"><pre><span></span><code><span class="x">[&#39;invite_id&#39; =&gt; int]   // index into the invitees array</span>
+<div class="highlight"><pre><span></span><code><span class="x">['invite_id' =&gt; int]   // index into the invitees array</span>
 </code></pre></div>
 <h3 id="get_registry_invitesint-registry_id-array"><code>get_registry_invites(int $registry_id): array</code><a class="headerlink" href="#get_registry_invitesint-registry_id-array" title="Permanent link">&para;</a></h3>
 <p>Returns the invitees as <code>[['id' =&gt; 0, 'email' =&gt; '...'], ['id' =&gt; 1, 'email' =&gt;
@@ -2138,10 +2138,10 @@ sends with <code>wp_mail</code>.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "content.code.copy", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
